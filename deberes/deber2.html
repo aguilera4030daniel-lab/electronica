@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitos Serie y Paralelo - Informe Técnico</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --border-radius: 10px;
+            --box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: var(--light);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #b8c2e0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .simulation-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            color: var(--light);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--secondary);
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 0.8rem;
+            color: var(--secondary);
+        }
+
+        .tinkercad-iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .material-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 1.2rem;
+            transition: var(--transition);
+            border-left: 4px solid var(--success);
+            text-align: center;
+        }
+
+        .material-card:hover {
+            transform: translateY(-5px);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .material-icon {
+            font-size: 2rem;
+            margin-bottom: 0.8rem;
+            color: var(--success);
+        }
+
+        .material-name {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+        }
+
+        .material-quantity {
+            color: #b8c2e0;
+            font-size: 0.8rem;
+        }
+
+        .procedure-steps {
+            margin-top: 2rem;
+        }
+
+        .step {
+            display: flex;
+            margin-bottom: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.2rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--warning);
+        }
+
+        .step-number {
+            background: var(--warning);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+            font-weight: bold;
+        }
+
+        .step-content h3 {
+            color: var(--light);
+            margin-bottom: 0.5rem;
+        }
+
+        .step-content p {
+            color: #b8c2e0;
+        }
+
+        .comparison-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .circuit-type {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .circuit-title {
+            color: var(--light);
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 1.3rem;
+        }
+
+        .circuit-characteristics {
+            list-style: none;
+        }
+
+        .circuit-characteristics li {
+            margin-bottom: 0.8rem;
+            padding-left: 1.5rem;
+            position: relative;
+            color: #b8c2e0;
+        }
+
+        .circuit-characteristics li:before {
+            content: "•";
+            color: var(--secondary);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        .formulas-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .formula-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .formula-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .formula-title {
+            color: var(--light);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .formula {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 0.5rem 0;
+            font-size: 1.1rem;
+            color: var(--success);
+        }
+
+        .formula-explanation {
+            color: #b8c2e0;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .safety-section {
+            background: rgba(231, 76, 60, 0.1);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--accent);
+        }
+
+        .safety-title {
+            color: var(--light);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .safety-title i {
+            margin-right: 0.8rem;
+            color: var(--accent);
+        }
+
+        .safety-list {
+            list-style: none;
+        }
+
+        .safety-list li {
+            margin-bottom: 0.8rem;
+            padding-left: 1.5rem;
+            position: relative;
+            color: #b8c2e0;
+        }
+
+        .safety-list li:before {
+            content: "⚠";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #b8c2e0;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .material-card, .step, .circuit-type, .formula-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Circuitos en Serie y Paralelo</h1>
+            <p class="subtitle">Guía completa de materiales, procedimiento y análisis de circuitos eléctricos básicos</p>
+        </header>
+
+        <div class="main-content">
+            <section class="simulation-section">
+                <h2 class="section-title"><i class="fas fa-bolt"></i> Simulación en Tinkercad</h2>
+                <iframe class="tinkercad-iframe" src="https://www.tinkercad.com/embed/aPzToQ4IRDG" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+                <p style="margin-top: 1rem; text-align: center; color: #b8c2e0;">
+                    Interactúa con la simulación para experimentar con circuitos serie y paralelo
+                </p>
+            </section>
+
+            <section class="info-section">
+                <h2 class="section-title"><i class="fas fa-tools"></i> Materiales Requeridos</h2>
+                <div class="materials-grid">
+                    <div class="material-card">
+                        <div class="material-icon"><i class="fas fa-battery-full"></i></div>
+                        <div class="material-name">Fuente de Poder</div>
+                        <div class="material-quantity">1 unidad (5V DC)</div>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div class="material-name">LEDs</div>
+                        <div class="material-quantity">6 unidades</div>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon"><i class="fas fa-resistance"></i></div>
+                        <div class="material-name">Resistencias</div>
+                        <div class="material-quantity">6 unidades (220Ω)</div>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div class="material-name">Protoboard</div>
+                        <div class="material-quantity">1 unidad</div>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon"><i class="fas fa-code-branch"></i></div>
+                        <div class="material-name">Cables Jumper</div>
+                        <div class="material-quantity">15-20 unidades</div>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon"><i class="fas fa-ruler"></i></div>
+                        <div class="material-name">Multímetro</div>
+                        <div class="material-quantity">1 unidad</div>
+                    </div>
+                </div>
+
+                <div class="procedure-steps">
+                    <h2 class="section-title"><i class="fas fa-list-ol"></i> Procedimiento Paso a Paso</h2>
+                    
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>Preparación del Área de Trabajo</h3>
+                            <p>Organiza todos los materiales en una superficie limpia y bien iluminada. Verifica que la protoboard esté en buen estado.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>Circuito en Serie</h3>
+                            <p>Conecta 3 LEDs con sus respectivas resistencias en serie. La corriente fluye a través de cada componente secuencialmente.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>Circuito en Paralelo</h3>
+                            <p>Conecta 3 LEDs con resistencias en paralelo. Cada componente tiene su propia trayectoria independiente para la corriente.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h3>Conexión a la Fuente</h3>
+                            <p>Conecta ambos circuitos a la fuente de poder de 5V. Usa cables jumper para las conexiones positivas y negativas.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <h3>Verificación y Medición</h3>
+                            <p>Usa el multímetro para medir voltaje y corriente en diferentes puntos de ambos circuitos. Compara los resultados.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="comparison-section">
+            <h2 class="section-title"><i class="fas fa-balance-scale"></i> Comparación: Serie vs Paralelo</h2>
+            <div class="comparison-grid">
+                <div class="circuit-type">
+                    <h3 class="circuit-title">Circuito en Serie</h3>
+                    <ul class="circuit-characteristics">
+                        <li>La corriente es la misma en todos los componentes</li>
+                        <li>El voltaje se divide entre los componentes</li>
+                        <li>Si un componente falla, todo el circuito se interrumpe</li>
+                        <li>La resistencia total es la suma de todas las resistencias</li>
+                        <li>Menos consumo de cableado</li>
+                        <li>Ejemplo: Luces de árbol de Navidad antiguas</li>
+                    </ul>
+                </div>
+                
+                <div class="circuit-type">
+                    <h3 class="circuit-title">Circuito en Paralelo</h3>
+                    <ul class="circuit-characteristics">
+                        <li>El voltaje es el mismo en todos los componentes</li>
+                        <li>La corriente se divide entre las ramas</li>
+                        <li>Si un componente falla, los demás siguen funcionando</li>
+                        <li>La resistencia total es menor que la menor resistencia individual</li>
+                        <li>Más consumo de cableado</li>
+                        <li>Ejemplo: Instalación eléctrica de una casa</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="formulas-section">
+            <h2 class="section-title"><i class="fas fa-calculator"></i> Fórmulas Fundamentales</h2>
+            <div class="formula-grid">
+                <div class="formula-card">
+                    <div class="formula-title">Ley de Ohm</div>
+                    <div class="formula">V = I × R</div>
+                    <div class="formula-explanation">Voltaje = Corriente × Resistencia</div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-title">Resistencia en Serie</div>
+                    <div class="formula">R<sub>total</sub> = R₁ + R₂ + R₃ + ...</div>
+                    <div class="formula-explanation">Suma directa de resistencias</div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-title">Resistencia en Paralelo</div>
+                    <div class="formula">1/R<sub>total</sub> = 1/R₁ + 1/R₂ + 1/R₃ + ...</div>
+                    <div class="formula-explanation">Suma de inversos de resistencias</div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-title">Potencia Eléctrica</div>
+                    <div class="formula">P = V × I</div>
+                    <div class="formula-explanation">Potencia = Voltaje × Corriente</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="safety-section">
+            <h2 class="safety-title"><i class="fas fa-exclamation-triangle"></i> Medidas de Seguridad</h2>
+            <ul class="safety-list">
+                <li>Desconecta siempre la fuente de poder antes de hacer modificaciones al circuito</li>
+                <li>Verifica las polaridades de los LEDs (ánodo y cátodo)</li>
+                <li>Usa resistencias apropiadas para limitar la corriente en los LEDs</li>
+                <li>No excedas el voltaje máximo de los componentes</li>
+                <li>Mantén el área de trabajo seca y organizada</li>
+                <li>Usa el multímetro en la escala correcta para cada medición</li>
+            </ul>
+        </section>
+
+        <footer>
+            <p>Informe Técnico de Circuitos Eléctricos &copy; 2023</p>
+            <p>Laboratorio de Electrónica Básica - Guía Educativa</p>
+        </footer>
+    </div>
+
+    <script>
+        // Efectos interactivos
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.material-card, .formula-card');
+            
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Simular impresión de informe
+            const printBtn = document.createElement('button');
+            printBtn.className = 'btn';
+            printBtn.innerHTML = '<i class="fas fa-print"></i> Imprimir Informe';
+            printBtn.style.margin = '1rem auto';
+            printBtn.style.display = 'block';
+            
+            document.querySelector('.safety-section').after(printBtn);
+            
+            printBtn.addEventListener('click', function() {
+                window.print();
+            });
+        });
+    </script>
+</body>
+</html>

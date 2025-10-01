@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Bases Numéricas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input.error {
+            border-color: #ef4444;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .convert-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .result-value {
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #1976d2;
+        }
+
+        .info strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔢 Conversor de Bases Numéricas</h1>
+        
+        <div class="input-group">
+            <label for="baseOrigen">Base de Origen:</label>
+            <select id="baseOrigen">
+                <option value="2">Binario (Base 2)</option>
+                <option value="8">Octal (Base 8)</option>
+                <option value="10" selected>Decimal (Base 10)</option>
+                <option value="16">Hexadecimal (Base 16)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="numero">Número a Convertir:</label>
+            <input type="text" id="numero" placeholder="Ingrese el número">
+            <div class="error-message" id="errorMsg"></div>
+        </div>
+
+        <div class="info">
+            <strong>Caracteres válidos por base:</strong>
+            <div id="infoBase">Decimal: 0-9</div>
+        </div>
+
+        <button class="convert-btn" onclick="convertir()">Convertir</button>
+
+        <div class="results" id="results">
+            <div class="result-item">
+                <span class="result-label">Binario:</span>
+                <span class="result-value" id="resultBin"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Octal:</span>
+                <span class="result-value" id="resultOct"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Decimal:</span>
+                <span class="result-value" id="resultDec"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Hexadecimal:</span>
+                <span class="result-value" id="resultHex"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const baseInfo = {
+            '2': { name: 'Binario', chars: '0-1', pattern: /^[01]+$/ },
+            '8': { name: 'Octal', chars: '0-7', pattern: /^[0-7]+$/ },
+            '10': { name: 'Decimal', chars: '0-9', pattern: /^[0-9]+$/ },
+            '16': { name: 'Hexadecimal', chars: '0-9, A-F', pattern: /^[0-9A-Fa-f]+$/ }
+        };
+
+        const baseOrigenSelect = document.getElementById('baseOrigen');
+        const numeroInput = document.getElementById('numero');
+        const errorMsg = document.getElementById('errorMsg');
+        const infoBase = document.getElementById('infoBase');
+        const resultsDiv = document.getElementById('results');
+
+        baseOrigenSelect.addEventListener('change', actualizarInfo);
+        numeroInput.addEventListener('input', limpiarError);
+
+        function actualizarInfo() {
+            const base = baseOrigenSelect.value;
+            const info = baseInfo[base];
+            infoBase.textContent = `${info.name}: ${info.chars}`;
+            limpiarError();
+        }
+
+        function limpiarError() {
+            numeroInput.classList.remove('error');
+            errorMsg.classList.remove('show');
+            errorMsg.textContent = '';
+        }
+
+        function mostrarError(mensaje) {
+            numeroInput.classList.add('error');
+            errorMsg.textContent = mensaje;
+            errorMsg.classList.add('show');
+            resultsDiv.classList.remove('show');
+        }
+
+        function validarEntrada(numero, base) {
+            if (!numero || numero.trim() === '') {
+                mostrarError('Por favor, ingrese un número');
+                return false;
+            }
+
+            const numeroLimpio = numero.trim().toUpperCase();
+            const info = baseInfo[base];
+
+            if (!info.pattern.test(numeroLimpio)) {
+                mostrarError(`Entrada inválida. ${info.name} solo acepta: ${info.chars}`);
+                return false;
+            }
+
+            return true;
+        }
+
+        function convertir() {
+            const baseOrigen = parseInt(baseOrigenSelect.value);
+            const numero = numeroInput.value.trim().toUpperCase();
+
+            if (!validarEntrada(numero, baseOrigen.toString())) {
+                return;
+            }
+
+            try {
+                // Convertir a decimal primero
+                const decimal = parseInt(numero, baseOrigen);
+
+                if (isNaN(decimal)) {
+                    mostrarError('Error en la conversión. Verifique el número ingresado.');
+                    return;
+                }
+
+                // Convertir a todas las bases
+                document.getElementById('resultBin').textContent = decimal.toString(2);
+                document.getElementById('resultOct').textContent = decimal.toString(8);
+                document.getElementById('resultDec').textContent = decimal.toString(10);
+                document.getElementById('resultHex').textContent = decimal.toString(16).toUpperCase();
+
+                resultsDiv.classList.add('show');
+                limpiarError();
+
+            } catch (error) {
+                mostrarError('Error en la conversión. Por favor, intente nuevamente.');
+            }
+        }
+
+        // Permitir conversión con Enter
+        numeroInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                convertir();
+            }
+        });
+
+        // Inicializar
+        actualizarInfo();
+    </script>
+</body>
+</html>

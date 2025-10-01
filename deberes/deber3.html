@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Bases Numéricas</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #166088;
+            --accent: #4fc3a1;
+            --light: #f5f7fa;
+            --dark: #2d3748;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        h2 {
+            color: var(--secondary);
+            margin: 2rem 0 1rem;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.5rem;
+        }
+        
+        h3 {
+            color: var(--primary);
+            margin: 1.5rem 0 0.5rem;
+        }
+        
+        p {
+            margin-bottom: 1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .converter {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .converter {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #3da98a;
+        }
+        
+        .result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #edf2f7;
+            border-radius: 5px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+        
+        .step {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background-color: #f7fafc;
+            border-left: 4px solid var(--accent);
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .step-number {
+            display: inline-block;
+            background-color: var(--accent);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .exercise {
+            background-color: #e6fffa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .exercise h3 {
+            color: var(--secondary);
+        }
+        
+        .exercise-input {
+            margin: 1rem 0;
+        }
+        
+        .feedback {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .correct {
+            background-color: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .incorrect {
+            background-color: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f7fafc;
+        }
+        
+        .animation-container {
+            height: 200px;
+            background-color: #f0f4f8;
+            border-radius: 10px;
+            margin: 2rem 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .binary-digit {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 10px;
+            transition: all 0.5s ease;
+        }
+        
+        .active-digit {
+            color: var(--accent);
+            transform: scale(1.3);
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Conversor de Bases Numéricas</h1>
+            <p>Aprende a convertir entre binario, octal, decimal y hexadecimal</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <section class="card">
+            <h2>Introducción a las Bases Numéricas</h2>
+            <p>En informática y matemáticas, utilizamos diferentes sistemas de numeración para representar números. Los más comunes son:</p>
+            <ul>
+                <li><strong>Binario (Base 2):</strong> Utiliza solo dos dígitos: 0 y 1</li>
+                <li><strong>Octal (Base 8):</strong> Utiliza dígitos del 0 al 7</li>
+                <li><strong>Decimal (Base 10):</strong> El sistema que usamos normalmente, con dígitos del 0 al 9</li>
+                <li><strong>Hexadecimal (Base 16):</strong> Utiliza dígitos del 0 al 9 y letras de la A a la F</li>
+            </ul>
+            
+            <div class="animation-container" id="binaryAnimation">
+                <!-- La animación se generará con JavaScript -->
+            </div>
+        </section>
+        
+        <section class="card">
+            <h2>Conversor de Bases</h2>
+            <p>Utiliza esta herramienta para convertir números entre diferentes bases:</p>
+            
+            <div class="converter">
+                <div>
+                    <div class="input-group">
+                        <label for="inputNumber">Número a convertir:</label>
+                        <input type="text" id="inputNumber" placeholder="Ej: 1010, 12, A5, etc.">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fromBase">Desde base:</label>
+                        <select id="fromBase">
+                            <option value="2">Binario (Base 2)</option>
+                            <option value="8">Octal (Base 8)</option>
+                            <option value="10" selected>Decimal (Base 10)</option>
+                            <option value="16">Hexadecimal (Base 16)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="toBase">A base:</label>
+                        <select id="toBase">
+                            <option value="2" selected>Binario (Base 2)</option>
+                            <option value="8">Octal (Base 8)</option>
+                            <option value="10">Decimal (Base 10)</option>
+                            <option value="16">Hexadecimal (Base 16)</option>
+                        </select>
+                    </div>
+                    
+                    <button id="convertBtn">Convertir</button>
+                    
+                    <div class="result" id="conversionResult">
+                        El resultado aparecerá aquí
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>Proceso de conversión</h3>
+                    <div id="conversionSteps">
+                        <p>Realiza una conversión para ver los pasos detallados</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="card">
+            <h2>Tabla de Equivalencias</h2>
+            <p>Esta tabla muestra las equivalencias entre los diferentes sistemas numéricos:</p>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Decimal</th>
+                            <th>Binario</th>
+                            <th>Octal</th>
+                            <th>Hexadecimal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="equivalenceTable">
+                        <!-- La tabla se generará con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <section class="card">
+            <h2>Ejercicios Prácticos</h2>
+            <p>Practica tus habilidades de conversión con estos ejercicios:</p>
+            
+            <div class="exercise">
+                <h3>Ejercicio 1: Binario a Decimal</h3>
+                <p>Convierte el número binario <strong>1101</strong> a decimal:</p>
+                <div class="exercise-input">
+                    <input type="text" id="ex1Answer" placeholder="Tu respuesta">
+                    <button onclick="checkExercise(1)">Comprobar</button>
+                </div>
+                <div class="feedback" id="ex1Feedback"></div>
+            </div>
+            
+            <div class="exercise">
+                <h3>Ejercicio 2: Hexadecimal a Binario</h3>
+                <p>Convierte el número hexadecimal <strong>2A</strong> a binario:</p>
+                <div class="exercise-input">
+                    <input type="text" id="ex2Answer" placeholder="Tu respuesta">
+                    <button onclick="checkExercise(2)">Comprobar</button>
+                </div>
+                <div class="feedback" id="ex2Feedback"></div>
+            </div>
+            
+            <div class="exercise">
+                <h3>Ejercicio 3: Octal a Hexadecimal</h3>
+                <p>Convierte el número octal <strong>47</strong> a hexadecimal:</p>
+                <div class="exercise-input">
+                    <input type="text" id="ex3Answer" placeholder="Tu respuesta">
+                    <button onclick="checkExercise(3)">Comprobar</button>
+                </div>
+                <div class="feedback" id="ex3Feedback"></div>
+            </div>
+        </section>
+        
+        <section class="card">
+            <h2>Métodos de Conversión</h2>
+            
+            <h3>De Binario a Decimal</h3>
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Escribe el número binario</strong>
+            </div>
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Asigna potencias de 2 a cada dígito</strong>, comenzando desde 2⁰ en el dígito más a la derecha
+            </div>
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Multiplica cada dígito por su potencia correspondiente</strong>
+            </div>
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Suma todos los resultados</strong> para obtener el número decimal
+            </div>
+            
+            <h3>De Decimal a Binario</h3>
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Divide el número decimal entre 2</strong>
+            </div>
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Anota el resto (0 o 1)</strong>
+            </div>
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Divide el cociente entre 2</strong> y repite el proceso hasta que el cociente sea 0
+            </div>
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Lee los restos en orden inverso</strong> para obtener el número binario
+            </div>
+            
+            <h3>De Hexadecimal a Binario</h3>
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Convierte cada dígito hexadecimal</strong> a su equivalente de 4 bits en binario
+            </div>
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Combina todos los grupos de 4 bits</strong> para formar el número binario completo
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>© 2025 Conversor de Bases Numéricas - Herramienta educativa para aprender sobre sistemas de numeración</p>
+        </div>
+    </footer>
+
+    <script>
+        // Generar tabla de equivalencias
+        function generateEquivalenceTable() {
+            const tableBody = document.getElementById('equivalenceTable');
+            let html = '';
+            
+            for (let i = 0; i <= 16; i++) {
+                html += `
+                    <tr>
+                        <td>${i}</td>
+                        <td>${i.toString(2)}</td>
+                        <td>${i.toString(8)}</td>
+                        <td>${i.toString(16).toUpperCase()}</td>
+                    </tr>
+                `;
+            }
+            
+            tableBody.innerHTML = html;
+        }
+        
+        // Animación de dígitos binarios
+        function createBinaryAnimation() {
+            const container = document.getElementById('binaryAnimation');
+            const digits = ['0', '1'];
+            let currentIndex = 0;
+            
+            // Crear elementos de dígitos
+            for (let i = 0; i < 8; i++) {
+                const digit = document.createElement('div');
+                digit.className = 'binary-digit';
+                digit.textContent = digits[Math.floor(Math.random() * 2)];
+                container.appendChild(digit);
+            }
+            
+            // Animación cíclica
+            setInterval(() => {
+                const allDigits = container.querySelectorAll('.binary-digit');
+                allDigits.forEach(digit => {
+                    digit.classList.remove('active-digit');
+                });
+                
+                const activeDigit = allDigits[currentIndex];
+                activeDigit.classList.add('active-digit');
+                activeDigit.textContent = digits[Math.floor(Math.random() * 2)];
+                
+                currentIndex = (currentIndex + 1) % allDigits.length;
+            }, 500);
+        }
+        
+        // Conversión entre bases
+        function convertNumber() {
+            const inputNumber = document.getElementById('inputNumber').value.trim();
+            const fromBase = parseInt(document.getElementById('fromBase').value);
+            const toBase = parseInt(document.getElementById('toBase').value);
+            const resultElement = document.getElementById('conversionResult');
+            const stepsElement = document.getElementById('conversionSteps');
+            
+            // Validar entrada
+            if (!inputNumber) {
+                resultElement.textContent = 'Por favor, ingresa un número';
+                return;
+            }
+            
+            // Validar número según la base
+            let validChars;
+            switch(fromBase) {
+                case 2: validChars = /^[01]+$/; break;
+                case 8: validChars = /^[0-7]+$/; break;
+                case 10: validChars = /^[0-9]+$/; break;
+                case 16: validChars = /^[0-9A-Fa-f]+$/; break;
+            }
+            
+            if (!validChars.test(inputNumber)) {
+                resultElement.textContent = `Número inválido para base ${fromBase}`;
+                return;
+            }
+            
+            // Convertir a decimal primero
+            const decimalValue = parseInt(inputNumber, fromBase);
+            
+            // Convertir a la base destino
+            let result;
+            switch(toBase) {
+                case 2: result = decimalValue.toString(2); break;
+                case 8: result = decimalValue.toString(8); break;
+                case 10: result = decimalValue.toString(); break;
+                case 16: result = decimalValue.toString(16).toUpperCase(); break;
+            }
+            
+            // Mostrar resultado
+            resultElement.textContent = `${inputNumber} (base ${fromBase}) = ${result} (base ${toBase})`;
+            
+            // Mostrar pasos de conversión
+            showConversionSteps(inputNumber, fromBase, toBase, decimalValue, result);
+        }
+        
+        // Mostrar pasos de conversión
+        function showConversionSteps(inputNumber, fromBase, toBase, decimalValue, result) {
+            const stepsElement = document.getElementById('conversionSteps');
+            let stepsHTML = '';
+            
+            if (fromBase !== 10) {
+                stepsHTML += `
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <strong>Convertir de base ${fromBase} a decimal:</strong><br>
+                        ${inputNumber}<sub>${fromBase}</sub> = ${decimalValue}<sub>10</sub>
+                    </div>
+                `;
+            }
+            
+            if (toBase !== 10) {
+                stepsHTML += `
+                    <div class="step">
+                        <span class="step-number">${fromBase === 10 ? 1 : 2}</span>
+                        <strong>Convertir de decimal a base ${toBase}:</strong><br>
+                        ${decimalValue}<sub>10</sub> = ${result}<sub>${toBase}</sub>
+                    </div>
+                `;
+            }
+            
+            if (fromBase === 10 && toBase === 10) {
+                stepsHTML = `<p>El número ya está en base 10.</p>`;
+            }
+            
+            stepsElement.innerHTML = stepsHTML;
+        }
+        
+        // Comprobar ejercicios
+        function checkExercise(exerciseNum) {
+            let answer, correctAnswer, feedbackElement;
+            
+            switch(exerciseNum) {
+                case 1:
+                    answer = document.getElementById('ex1Answer').value.trim();
+                    correctAnswer = '13';
+                    feedbackElement = document.getElementById('ex1Feedback');
+                    break;
+                case 2:
+                    answer = document.getElementById('ex2Answer').value.trim();
+                    correctAnswer = '101010';
+                    feedbackElement = document.getElementById('ex2Feedback');
+                    break;
+                case 3:
+                    answer = document.getElementById('ex3Answer').value.trim().toUpperCase();
+                    correctAnswer = '27';
+                    feedbackElement = document.getElementById('ex3Feedback');
+                    break;
+            }
+            
+            if (answer === correctAnswer) {
+                feedbackElement.textContent = '¡Correcto! Bien hecho.';
+                feedbackElement.className = 'feedback correct';
+            } else {
+                feedbackElement.textContent = `Incorrecto. La respuesta correcta es ${correctAnswer}.`;
+                feedbackElement.className = 'feedback incorrect';
+            }
+            
+            feedbackElement.style.display = 'block';
+        }
+        
+        // Inicializar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            generateEquivalenceTable();
+            createBinaryAnimation();
+            
+            // Configurar evento para el botón de conversión
+            document.getElementById('convertBtn').addEventListener('click', convertNumber);
+            
+            // Permitir conversión al presionar Enter
+            document.getElementById('inputNumber').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    convertNumber();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

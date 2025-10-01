@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encendido de LEDs con Arduino - Guía Completa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --arduino: #00979D;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            color: var(--light);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            margin-bottom: 3rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #b8c2e0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .highlight {
+            color: #00f2fe;
+            font-weight: 600;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .simulation-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            color: var(--light);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+
+        .section-title i {
+            margin-right: 1rem;
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+
+        .tinkercad-iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+
+        .tinkercad-iframe:hover {
+            transform: scale(1.01);
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .component-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: var(--transition);
+            border-left: 4px solid var(--success);
+            text-align: center;
+        }
+
+        .component-card:hover {
+            transform: translateY(-8px);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .component-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--success);
+        }
+
+        .component-name {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+            font-weight: 600;
+        }
+
+        .component-description {
+            color: #b8c2e0;
+            font-size: 0.9rem;
+        }
+
+        .code-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--arduino);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .code-title {
+            color: var(--light);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .code-title i {
+            margin-right: 0.8rem;
+            color: var(--arduino);
+        }
+
+        .copy-btn {
+            background: var(--arduino);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .copy-btn:hover {
+            background: #007a80;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn i {
+            margin-right: 0.5rem;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            color: #d4d4d4;
+            line-height: 1.5;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .code-comment {
+            color: #6A9955;
+        }
+
+        .code-keyword {
+            color: #569CD6;
+        }
+
+        .code-function {
+            color: #DCDCAA;
+        }
+
+        .code-number {
+            color: #B5CEA8;
+        }
+
+        .tutorial-steps {
+            margin-top: 2.5rem;
+        }
+
+        .step {
+            display: flex;
+            margin-bottom: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--warning);
+            transition: var(--transition);
+        }
+
+        .step:hover {
+            transform: translateX(5px);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .step-number {
+            background: var(--warning);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3);
+        }
+
+        .step-content h3 {
+            color: var(--light);
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .step-content p {
+            color: #b8c2e0;
+        }
+
+        .applications-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .applications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .application-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: var(--transition);
+            text-align: center;
+            border-top: 4px solid var(--secondary);
+        }
+
+        .application-card:hover {
+            transform: translateY(-8px);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .application-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .application-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            color: var(--light);
+        }
+
+        .application-description {
+            color: #b8c2e0;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #b8c2e0;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .footer-link {
+            color: #b8c2e0;
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-link:hover {
+            color: #00f2fe;
+            transform: translateY(-2px);
+        }
+
+        .footer-link i {
+            margin-right: 0.5rem;
+        }
+
+        .copyright {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .component-card, .step, .application-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 242, 254, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Encendido de LEDs con Arduino</h1>
+            <p class="subtitle">Aprende a controlar LEDs utilizando <span class="highlight">Arduino</span> y simula tus circuitos con <span class="highlight">Tinkercad</span></p>
+        </header>
+
+        <div class="main-content">
+            <section class="simulation-section">
+                <h2 class="section-title"><i class="fas fa-play-circle"></i> Simulación Interactiva</h2>
+                <iframe class="tinkercad-iframe" src="https://www.tinkercad.com/embed/7aUTlsZ7mKA?editbtn=1" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+                <p style="margin-top: 1.5rem; text-align: center; color: #b8c2e0;">
+                    <i class="fas fa-mouse-pointer"></i> Haz clic en la simulación para interactuar con el circuito
+                </p>
+            </section>
+
+            <section class="info-section">
+                <h2 class="section-title"><i class="fas fa-lightbulb"></i> Componentes del Circuito</h2>
+                <div class="components-grid">
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-microchip"></i></div>
+                        <div class="component-name">Arduino UNO</div>
+                        <div class="component-description">Placa microcontroladora para programar y controlar el circuito</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div class="component-name">LEDs</div>
+                        <div class="component-description">Diodos emisores de luz de diferentes colores (rojo, verde, azul)</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-resistance"></i></div>
+                        <div class="component-name">Resistencias</div>
+                        <div class="component-description">220Ω para limitar la corriente y proteger los LEDs</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div class="component-name">Protoboard</div>
+                        <div class="component-description">Tablero para realizar conexiones temporales sin soldadura</div>
+                    </div>
+                </div>
+
+                <div class="code-section">
+                    <div class="code-header">
+                        <h3 class="code-title"><i class="fas fa-code"></i> Código Arduino</h3>
+                        <button class="copy-btn" id="copyCode">
+                            <i class="fas fa-copy"></i> Copiar Código
+                        </button>
+                    </div>
+                    <div class="code-block" id="arduinoCode">
+<span class="code-comment">// Encendido secuencial de LEDs con Arduino</span>
+<span class="code-comment">// Pines de conexión para los LEDs</span>
+<span class="code-keyword">int</span> ledRojo = <span class="code-number">13</span>;
+<span class="code-keyword">int</span> ledVerde = <span class="code-number">12</span>;
+<span class="code-keyword">int</span> ledAzul = <span class="code-number">11</span>;
+
+<span class="code-comment">// Configuración inicial</span>
+<span class="code-keyword">void</span> <span class="code-function">setup</span>() {
+  <span class="code-comment">// Configurar pines como salidas</span>
+  <span class="code-function">pinMode</span>(ledRojo, OUTPUT);
+  <span class="code-function">pinMode</span>(ledVerde, OUTPUT);
+  <span class="code-function">pinMode</span>(ledAzul, OUTPUT);
+}
+
+<span class="code-comment">// Bucle principal</span>
+<span class="code-keyword">void</span> <span class="code-function">loop</span>() {
+  <span class="code-comment">// Encender LED rojo</span>
+  <span class="code-function">digitalWrite</span>(ledRojo, HIGH);
+  <span class="code-function">delay</span>(<span class="code-number">1000</span>); <span class="code-comment">// Esperar 1 segundo</span>
+  <span class="code-function">digitalWrite</span>(ledRojo, LOW);
+  
+  <span class="code-comment">// Encender LED verde</span>
+  <span class="code-function">digitalWrite</span>(ledVerde, HIGH);
+  <span class="code-function">delay</span>(<span class="code-number">1000</span>);
+  <span class="code-function">digitalWrite</span>(ledVerde, LOW);
+  
+  <span class="code-comment">// Encender LED azul</span>
+  <span class="code-function">digitalWrite</span>(ledAzul, HIGH);
+  <span class="code-function">delay</span>(<span class="code-number">1000</span>);
+  <span class="code-function">digitalWrite</span>(ledAzul, LOW);
+  
+  <span class="code-comment">// Encender todos los LEDs juntos</span>
+  <span class="code-function">digitalWrite</span>(ledRojo, HIGH);
+  <span class="code-function">digitalWrite</span>(ledVerde, HIGH);
+  <span class="code-function">digitalWrite</span>(ledAzul, HIGH);
+  <span class="code-function">delay</span>(<span class="code-number">1000</span>);
+  
+  <span class="code-comment">// Apagar todos los LEDs</span>
+  <span class="code-function">digitalWrite</span>(ledRojo, LOW);
+  <span class="code-function">digitalWrite</span>(ledVerde, LOW);
+  <span class="code-function">digitalWrite</span>(ledAzul, LOW);
+  <span class="code-function">delay</span>(<span class="code-number">1000</span>);
+}
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="tutorial-steps">
+            <h2 class="section-title"><i class="fas fa-graduation-cap"></i> Tutorial Paso a Paso</h2>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Conectar los LEDs a la Protoboard</h3>
+                    <p>Coloca los LEDs en la protoboard, asegurándote de que la pata larga (ánodo) esté conectada al positivo y la pata corta (cátodo) al negativo a través de una resistencia de 220Ω.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Conectar a Arduino</h3>
+                    <p>Conecta los pines digitales del Arduino (11, 12, 13) a las resistencias de los LEDs. Conecta el GND de Arduino al rail negativo de la protoboard.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Programar el Arduino</h3>
+                    <p>Usa el código proporcionado para crear una secuencia de encendido. La función <code>digitalWrite()</code> controla el estado HIGH/LOW de cada pin.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Subir el Código</h3>
+                    <p>Conecta el Arduino a tu computadora y sube el código usando el IDE de Arduino. Verifica que no haya errores de compilación.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h3>Probar y Experimentar</h3>
+                    <p>Observa la secuencia de LEDs. Modifica los tiempos de delay o el orden de encendido para crear diferentes efectos visuales.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="applications-section">
+            <h2 class="section-title"><i class="fas fa-rocket"></i> Aplicaciones Prácticas</h2>
+            <div class="applications-grid">
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-traffic-light"></i></div>
+                    <div class="application-title">Semáforos</div>
+                    <div class="application-description">Simulación de sistemas de tráfico con secuencias de LEDs rojo, amarillo y verde.</div>
+                </div>
+                
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-tree"></i></div>
+                    <div class="application-title">Decoración</div>
+                    <div class="application-description">Creación de efectos luminosos para proyectos artísticos y decorativos.</div>
+                </div>
+                
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-gamepad"></i></div>
+                    <div class="application-title">Juegos</div>
+                    <div class="application-description">Desarrollo de interfaces visuales para juegos simples con Arduino.</div>
+                </div>
+                
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="application-title">Alertas</div>
+                    <div class="application-description">Sistemas de notificación visual para proyectos de automatización.</div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-logo">ARDUINO<span style="color: #00f2fe;">LAB</span></div>
+                <p>Plataforma educativa para el aprendizaje de electrónica y programación</p>
+                <div class="footer-links">
+                    <a href="#" class="footer-link"><i class="fab fa-arduino"></i> Arduino</a>
+                    <a href="#" class="footer-link"><i class="fas fa-sim-card"></i> Tinkercad</a>
+                    <a href="#" class="footer-link"><i class="fas fa-book"></i> Tutoriales</a>
+                    <a href="#" class="footer-link"><i class="fas fa-download"></i> Recursos</a>
+                </div>
+                <div class="copyright">
+                    &copy; 2023 ArduinoLab - Encendido de LEDs con Arduino. Todos los derechos reservados.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Copiar código al portapapeles
+            const copyBtn = document.getElementById('copyCode');
+            copyBtn.addEventListener('click', function() {
+                const code = document.getElementById('arduinoCode').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!';
+                    copyBtn.style.background = '#2ecc71';
+                    
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                        copyBtn.style.background = '';
+                    }, 2000);
+                });
+            });
+            
+            // Efectos de hover mejorados
+            const cards = document.querySelectorAll('.component-card, .application-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Efecto para los pasos del tutorial
+            const steps = document.querySelectorAll('.step');
+            steps.forEach(step => {
+                step.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(5px)';
+                });
+                
+                step.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

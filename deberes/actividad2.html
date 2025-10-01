@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensor Ultrasónico de Distancia - Arduino</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --sensor: #9b59b6;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            color: var(--light);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            margin-bottom: 3rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #b8c2e0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .highlight {
+            color: #00f2fe;
+            font-weight: 600;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .simulation-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            color: var(--light);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+
+        .section-title i {
+            margin-right: 1rem;
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+
+        .tinkercad-iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+
+        .tinkercad-iframe:hover {
+            transform: scale(1.01);
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logic-explanation {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--sensor);
+        }
+
+        .logic-title {
+            color: var(--light);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .logic-title i {
+            margin-right: 0.8rem;
+            color: var(--sensor);
+        }
+
+        .condition {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .condition-icon {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .condition-safe {
+            background: var(--success);
+        }
+
+        .condition-alert {
+            background: var(--accent);
+        }
+
+        .condition-text {
+            flex-grow: 1;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .component-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: var(--transition);
+            border-left: 4px solid var(--success);
+            text-align: center;
+        }
+
+        .component-card:hover {
+            transform: translateY(-8px);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .component-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--success);
+        }
+
+        .component-name {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+            font-weight: 600;
+        }
+
+        .component-description {
+            color: #b8c2e0;
+            font-size: 0.9rem;
+        }
+
+        .code-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--warning);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .code-title {
+            color: var(--light);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .code-title i {
+            margin-right: 0.8rem;
+            color: var(--warning);
+        }
+
+        .copy-btn {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .copy-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn i {
+            margin-right: 0.5rem;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            color: #d4d4d4;
+            line-height: 1.5;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .code-comment {
+            color: #6A9955;
+        }
+
+        .code-keyword {
+            color: #569CD6;
+        }
+
+        .code-function {
+            color: #DCDCAA;
+        }
+
+        .code-number {
+            color: #B5CEA8;
+        }
+
+        .code-define {
+            color: #4EC9B0;
+        }
+
+        .tutorial-steps {
+            margin-top: 2.5rem;
+        }
+
+        .step {
+            display: flex;
+            margin-bottom: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--secondary);
+            transition: var(--transition);
+        }
+
+        .step:hover {
+            transform: translateX(5px);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .step-number {
+            background: var(--secondary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .step-content h3 {
+            color: var(--light);
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .step-content p {
+            color: #b8c2e0;
+        }
+
+        .applications-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .applications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .application-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: var(--transition);
+            text-align: center;
+            border-top: 4px solid var(--sensor);
+        }
+
+        .application-card:hover {
+            transform: translateY(-8px);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .application-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--sensor);
+        }
+
+        .application-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            color: var(--light);
+        }
+
+        .application-description {
+            color: #b8c2e0;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #b8c2e0;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .footer-link {
+            color: #b8c2e0;
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-link:hover {
+            color: #00f2fe;
+            transform: translateY(-2px);
+        }
+
+        .footer-link i {
+            margin-right: 0.5rem;
+        }
+
+        .copyright {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .component-card, .step, .application-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .pulse-alert {
+            animation: pulseAlert 1s infinite;
+        }
+
+        @keyframes pulseAlert {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+
+        .pulse-safe {
+            animation: pulseSafe 2s infinite;
+        }
+
+        @keyframes pulseSafe {
+            0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sensor Ultrasónico de Distancia</h1>
+            <p class="subtitle">Sistema de seguridad con Arduino que activa <span class="highlight">LED verde</span> para distancias seguras y <span class="highlight">alarma roja</span> para objetos cercanos</p>
+        </header>
+
+        <div class="main-content">
+            <section class="simulation-section">
+                <h2 class="section-title"><i class="fas fa-play-circle"></i> Simulación Interactiva</h2>
+                <iframe class="tinkercad-iframe" src="https://www.tinkercad.com/embed/4bNOtCfBjQf?editbtn=1" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+                <p style="margin-top: 1.5rem; text-align: center; color: #b8c2e0;">
+                    <i class="fas fa-mouse-pointer"></i> Interactúa con el objeto frente al sensor para probar el sistema
+                </p>
+            </section>
+
+            <section class="info-section">
+                <div class="logic-explanation">
+                    <h3 class="logic-title"><i class="fas fa-brain"></i> Lógica del Sistema</h3>
+                    
+                    <div class="condition">
+                        <div class="condition-icon condition-safe">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="condition-text">
+                            <strong>Distancia > 100 cm:</strong> LED VERDE encendido - Zona segura
+                        </div>
+                    </div>
+                    
+                    <div class="condition">
+                        <div class="condition-icon condition-alert">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="condition-text">
+                            <strong>Distancia ≤ 100 cm:</strong> ALARMA ROJA activada - ¡Objeto cercano!
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="section-title"><i class="fas fa-microchip"></i> Componentes del Sistema</h2>
+                <div class="components-grid">
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-wave-square"></i></div>
+                        <div class="component-name">Sensor HC-SR04</div>
+                        <div class="component-description">Sensor ultrasónico para medir distancias (2cm - 400cm)</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div class="component-name">LED Verde</div>
+                        <div class="component-description">Indicador de zona segura (distancia > 100cm)</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-bell"></i></div>
+                        <div class="component-name">Buzzer</div>
+                        <div class="component-description">Alarma sonora para objetos cercanos</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div class="component-name">Arduino UNO</div>
+                        <div class="component-description">Procesa las mediciones y controla las salidas</div>
+                    </div>
+                </div>
+
+                <div class="code-section">
+                    <div class="code-header">
+                        <h3 class="code-title"><i class="fas fa-code"></i> Código Arduino</h3>
+                        <button class="copy-btn" id="copyCode">
+                            <i class="fas fa-copy"></i> Copiar Código
+                        </button>
+                    </div>
+                    <div class="code-block" id="arduinoCode">
+<span class="code-comment">// Sensor Ultrasónico HC-SR04 con Sistema de Alerta</span>
+<span class="code-comment">// Define pines para el sensor ultrasónico</span>
+<span class="code-define">#define</span> TRIG_PIN <span class="code-number">9</span>
+<span class="code-define">#define</span> ECHO_PIN <span class="code-number">10</span>
+
+<span class="code-comment">// Define pines para LED y buzzer</span>
+<span class="code-define">#define</span> LED_PIN <span class="code-number">7</span>
+<span class="code-define">#define</span> BUZZER_PIN <span class="code-number">8</span>
+
+<span class="code-comment">// Umbral de distancia en centímetros</span>
+<span class="code-define">#define</span> DISTANCE_THRESHOLD <span class="code-number">100</span>
+
+<span class="code-keyword">long</span> duration;
+<span class="code-keyword">int</span> distance;
+
+<span class="code-keyword">void</span> <span class="code-function">setup</span>() {
+  <span class="code-comment">// Configurar pines</span>
+  <span class="code-function">pinMode</span>(TRIG_PIN, OUTPUT);
+  <span class="code-function">pinMode</span>(ECHO_PIN, INPUT);
+  <span class="code-function">pinMode</span>(LED_PIN, OUTPUT);
+  <span class="code-function">pinMode</span>(BUZZER_PIN, OUTPUT);
+  
+  <span class="code-comment">// Iniciar comunicación serial</span>
+  Serial.<span class="code-function">begin</span>(<span class="code-number">9600</span>);
+  Serial.<span class="code-function">println</span>(<span class="code-string">"Sistema de Medición de Distancia Iniciado"</span>);
+}
+
+<span class="code-keyword">void</span> <span class="code-function">loop</span>() {
+  <span class="code-comment">// Limpiar el pin TRIG</span>
+  <span class="code-function">digitalWrite</span>(TRIG_PIN, LOW);
+  <span class="code-function">delayMicroseconds</span>(<span class="code-number">2</span>);
+  
+  <span class="code-comment">// Activar el pin TRIG por 10 microsegundos</span>
+  <span class="code-function">digitalWrite</span>(TRIG_PIN, HIGH);
+  <span class="code-function">delayMicroseconds</span>(<span class="code-number">10</span>);
+  <span class="code-function">digitalWrite</span>(TRIG_PIN, LOW);
+  
+  <span class="code-comment">// Leer el pin ECHO y calcular duración</span>
+  duration = <span class="code-function">pulseIn</span>(ECHO_PIN, HIGH);
+  
+  <span class="code-comment">// Calcular distancia en centímetros</span>
+  distance = duration * <span class="code-number">0.034</span> / <span class="code-number">2</span>;
+  
+  <span class="code-comment">// Mostrar distancia en monitor serial</span>
+  Serial.<span class="code-function">print</span>(<span class="code-string">"Distancia: "</span>);
+  Serial.<span class="code-function">print</span>(distance);
+  Serial.<span class="code-function">println</span>(<span class="code-string">" cm"</span>);
+  
+  <span class="code-comment">// Controlar LED y buzzer según distancia</span>
+  <span class="code-keyword">if</span> (distance > DISTANCE_THRESHOLD) {
+    <span class="code-comment">// Zona segura - Encender LED verde</span>
+    <span class="code-function">digitalWrite</span>(LED_PIN, HIGH);
+    <span class="code-function">digitalWrite</span>(BUZZER_PIN, LOW);
+    Serial.<span class="code-function">println</span>(<span class="code-string">"ESTADO: Zona Segura - LED Verde"</span>);
+  } <span class="code-keyword">else</span> {
+    <span class="code-comment">// Objeto cercano - Activar alarma</span>
+    <span class="code-function">digitalWrite</span>(LED_PIN, LOW);
+    <span class="code-function">digitalWrite</span>(BUZZER_PIN, HIGH);
+    Serial.<span class="code-function">println</span>(<span class="code-string">"ALERTA: Objeto Cercano - Alarma Activada"</span>);
+  }
+  
+  <span class="code-function">delay</span>(<span class="code-number">500</span>); <span class="code-comment">// Esperar medio segundo entre mediciones</span>
+}
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="tutorial-steps">
+            <h2 class="section-title"><i class="fas fa-graduation-cap"></i> Configuración Paso a Paso</h2>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Conectar el Sensor HC-SR04</h3>
+                    <p>Conecta VCC a 5V, GND a GND, TRIG al pin 9 y ECHO al pin 10 del Arduino.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Instalar LED y Buzzer</h3>
+                    <p>Conecta el LED verde (con resistencia 220Ω) al pin 7 y el buzzer al pin 8.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Programar el Arduino</h3>
+                    <p>Copia el código proporcionado y ajústalo según tus necesidades (puedes cambiar el umbral de 100cm).</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Probar el Sistema</h3>
+                    <p>Coloca objetos a diferentes distancias del sensor y verifica que el LED se encienda o la alarma suene correctamente.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h3>Monitor Serial</h3>
+                    <p>Abre el Monitor Serial para ver las mediciones de distancia en tiempo real y los estados del sistema.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="applications-section">
+            <h2 class="section-title"><i class="fas fa-rocket"></i> Aplicaciones Prácticas</h2>
+            <div class="applications-grid">
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-car"></i></div>
+                    <div class="application-title">Sistema de Estacionamiento</div>
+                    <div class="application-description">Asistente para estacionamiento que alerta sobre obstáculos cercanos al vehículo.</div>
+                </div>
+                
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-robot"></i></div>
+                    <div class="application-title">Robótica</div>
+                    <div class="application-description">Sensores de proximidad para robots evasores de obstáculos.</div>
+                </div>
+                
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-industry"></i></div>
+                    <div class="application-title">Seguridad Industrial</div>
+                    <div class="application-description">Sistemas de alerta para zonas restringidas o maquinaria peligrosa.</div>
+                </div>
+                
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-home"></i></div>
+                    <div class="application-title">Domótica</div>
+                    <div class="application-description">Activación automática de luces cuando alguien se acerca.</div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-logo">SENSOR<span style="color: #00f2fe;">LAB</span></div>
+                <p>Plataforma educativa para sistemas de medición y control con Arduino</p>
+                <div class="footer-links">
+                    <a href="#" class="footer-link"><i class="fab fa-arduino"></i> Arduino</a>
+                    <a href="#" class="footer-link"><i class="fas fa-sim-card"></i> Tinkercad</a>
+                    <a href="#" class="footer-link"><i class="fas fa-book"></i> Tutoriales</a>
+                    <a href="#" class="footer-link"><i class="fas fa-download"></i> Recursos</a>
+                </div>
+                <div class="copyright">
+                    &copy; 2023 SensorLab - Sistema de Medición de Distancia. Todos los derechos reservados.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Copiar código al portapapeles
+            const copyBtn = document.getElementById('copyCode');
+            copyBtn.addEventListener('click', function() {
+                const code = document.getElementById('arduinoCode').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!';
+                    copyBtn.style.background = '#2ecc71';
+                    
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                        copyBtn.style.background = '';
+                    }, 2000);
+                });
+            });
+            
+            // Efectos de hover mejorados
+            const cards = document.querySelectorAll('.component-card, .application-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Efecto para los pasos del tutorial
+            const steps = document.querySelectorAll('.step');
+            steps.forEach(step => {
+                step.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(5px)';
+                });
+                
+                step.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+            
+            // Animación para las condiciones
+            const safeCondition = document.querySelector('.condition-safe');
+            const alertCondition = document.querySelector('.condition-alert');
+            
+            safeCondition.classList.add('pulse-safe');
+            alertCondition.classList.add('pulse-alert');
+        });
+    </script>
+</body>
+</html>

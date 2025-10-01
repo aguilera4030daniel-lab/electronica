@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Display LCD con Arduino - Mostrar Nombre y Apellido</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --lcd: #27ae60;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            color: var(--light);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            margin-bottom: 3rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #b8c2e0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .highlight {
+            color: #00f2fe;
+            font-weight: 600;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .simulation-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            color: var(--light);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+
+        .section-title i {
+            margin-right: 1rem;
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+
+        .tinkercad-iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+
+        .tinkercad-iframe:hover {
+            transform: scale(1.01);
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .lcd-preview {
+            background: #2c3e50;
+            border: 3px solid #34495e;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .lcd-screen {
+            background: #0a2e38;
+            color: #7fdbff;
+            font-family: 'Courier New', monospace;
+            padding: 1.5rem;
+            border-radius: 5px;
+            margin: 0 auto;
+            max-width: 300px;
+            text-align: center;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+            border: 2px solid #1e4a5a;
+        }
+
+        .lcd-line {
+            margin: 0.5rem 0;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .lcd-cursor {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .component-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: var(--transition);
+            border-left: 4px solid var(--success);
+            text-align: center;
+        }
+
+        .component-card:hover {
+            transform: translateY(-8px);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .component-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--success);
+        }
+
+        .component-name {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+            font-weight: 600;
+        }
+
+        .component-description {
+            color: #b8c2e0;
+            font-size: 0.9rem;
+        }
+
+        .code-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--warning);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .code-title {
+            color: var(--light);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .code-title i {
+            margin-right: 0.8rem;
+            color: var(--warning);
+        }
+
+        .copy-btn {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .copy-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn i {
+            margin-right: 0.5rem;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            color: #d4d4d4;
+            line-height: 1.5;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .code-comment {
+            color: #6A9955;
+        }
+
+        .code-keyword {
+            color: #569CD6;
+        }
+
+        .code-function {
+            color: #DCDCAA;
+        }
+
+        .code-number {
+            color: #B5CEA8;
+        }
+
+        .code-string {
+            color: #CE9178;
+        }
+
+        .code-include {
+            color: #4EC9B0;
+        }
+
+        .pin-configuration {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--lcd);
+        }
+
+        .pin-title {
+            color: var(--light);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .pin-title i {
+            margin-right: 0.8rem;
+            color: var(--lcd);
+        }
+
+        .pin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .pin-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .pin-number {
+            font-weight: bold;
+            color: var(--lcd);
+            font-size: 1.1rem;
+        }
+
+        .pin-function {
+            color: #b8c2e0;
+            font-size: 0.9rem;
+        }
+
+        .tutorial-steps {
+            margin-top: 2.5rem;
+        }
+
+        .step {
+            display: flex;
+            margin-bottom: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--secondary);
+            transition: var(--transition);
+        }
+
+        .step:hover {
+            transform: translateX(5px);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .step-number {
+            background: var(--secondary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .step-content h3 {
+            color: var(--light);
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .step-content p {
+            color: #b8c2e0;
+        }
+
+        .applications-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .applications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .application-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: var(--transition);
+            text-align: center;
+            border-top: 4px solid var(--lcd);
+        }
+
+        .application-card:hover {
+            transform: translateY(-8px);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .application-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--lcd);
+        }
+
+        .application-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            color: var(--light);
+        }
+
+        .application-description {
+            color: #b8c2e0;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #b8c2e0;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .footer-link {
+            color: #b8c2e0;
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-link:hover {
+            color: #00f2fe;
+            transform: translateY(-2px);
+        }
+
+        .footer-link i {
+            margin-right: 0.5rem;
+        }
+
+        .copyright {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .component-card, .step, .application-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Display LCD con Arduino</h1>
+            <p class="subtitle">Aprende a mostrar <span class="highlight">nombre y apellido</span> en un display LCD 16x2 usando Arduino y Tinkercad</p>
+        </header>
+
+        <div class="main-content">
+            <section class="simulation-section">
+                <h2 class="section-title"><i class="fas fa-play-circle"></i> Simulación Interactiva</h2>
+                <iframe class="tinkercad-iframe" src="https://www.tinkercad.com/embed/h4S2f6xwVFo?editbtn=1" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+                <p style="margin-top: 1.5rem; text-align: center; color: #b8c2e0;">
+                    <i class="fas fa-mouse-pointer"></i> Observa cómo el LCD muestra el nombre en la primera línea y el apellido en la segunda
+                </p>
+            </section>
+
+            <section class="info-section">
+                <div class="lcd-preview">
+                    <h3 style="color: var(--light); margin-bottom: 1rem; text-align: center;">Previsualización LCD</h3>
+                    <div class="lcd-screen">
+                        <div class="lcd-line">Juan<span class="lcd-cursor">_</span></div>
+                        <div class="lcd-line">Pérez<span class="lcd-cursor">_</span></div>
+                    </div>
+                </div>
+
+                <h2 class="section-title"><i class="fas fa-microchip"></i> Componentes del Sistema</h2>
+                <div class="components-grid">
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-display"></i></div>
+                        <div class="component-name">LCD 16x2</div>
+                        <div class="component-description">Display de 16 caracteres x 2 líneas con controlador HD44780</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-sliders"></i></div>
+                        <div class="component-name">Potenciómetro</div>
+                        <div class="component-description">Controla el contraste de la pantalla LCD (10kΩ)</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-resistance"></i></div>
+                        <div class="component-name">Resistencia 220Ω</div>
+                        <div class="component-description">Limita la corriente del LED de retroiluminación</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div class="component-name">Arduino UNO</div>
+                        <div class="component-description">Controla la comunicación con el display LCD</div>
+                    </div>
+                </div>
+
+                <div class="pin-configuration">
+                    <h3 class="pin-title"><i class="fas fa-plug"></i> Configuración de Pines</h3>
+                    <div class="pin-grid">
+                        <div class="pin-item">
+                            <div class="pin-number">VSS</div>
+                            <div class="pin-function">GND (Tierra)</div>
+                        </div>
+                        <div class="pin-item">
+                            <div class="pin-number">VDD</div>
+                            <div class="pin-function">+5V (Alimentación)</div>
+                        </div>
+                        <div class="pin-item">
+                            <div class="pin-number">V0</div>
+                            <div class="pin-function">Contraste (Potenciómetro)</div>
+                        </div>
+                        <div class="pin-item">
+                            <div class="pin-number">RS</div>
+                            <div class="pin-function">Pin 12 (Registro Select)</div>
+                        </div>
+                        <div class="pin-item">
+                            <div class="pin-number">E</div>
+                            <div class="pin-function">Pin 11 (Enable)</div>
+                        </div>
+                        <div class="pin-item">
+                            <div class="pin-number">D4-D7</div>
+                            <div class="pin-function">Pines 5-8 (Datos)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-section">
+                    <div class="code-header">
+                        <h3 class="code-title"><i class="fas fa-code"></i> Código Arduino</h3>
+                        <button class="copy-btn" id="copyCode">
+                            <i class="fas fa-copy"></i> Copiar Código
+                        </button>
+                    </div>
+                    <div class="code-block" id="arduinoCode">
+<span class="code-comment">// Display LCD 16x2 - Mostrar Nombre y Apellido</span>
+<span class="code-comment">// Incluir la librería LiquidCrystal</span>
+<span class="code-include">#include</span> <span class="code-string">&lt;LiquidCrystal.h&gt;</span>
+
+<span class="code-comment">// Configurar pines del LCD (RS, E, D4, D5, D6, D7)</span>
+LiquidCrystal lcd(<span class="code-number">12</span>, <span class="code-number">11</span>, <span class="code-number">5</span>, <span class="code-number">6</span>, <span class="code-number">7</span>, <span class="code-number">8</span>);
+
+<span class="code-comment">// Variables para nombre y apellido</span>
+<span class="code-keyword">String</span> nombre = <span class="code-string">"Juan"</span>;
+<span class="code-keyword">String</span> apellido = <span class="code-string">"Pérez"</span>;
+
+<span class="code-keyword">void</span> <span class="code-function">setup</span>() {
+  <span class="code-comment">// Inicializar el LCD con 16 columnas y 2 filas</span>
+  lcd.<span class="code-function">begin</span>(<span class="code-number">16</span>, <span class="code-number">2</span>);
+  
+  <span class="code-comment">// Mostrar mensaje de bienvenida</span>
+  lcd.<span class="code-function">print</span>(<span class="code-string">"Iniciando LCD..."</span>);
+  <span class="code-function">delay</span>(<span class="code-number">2000</span>);
+  lcd.<span class="code-function">clear</span>();
+}
+
+<span class="code-keyword">void</span> <span class="code-function">loop</span>() {
+  <span class="code-comment">// Posicionar cursor en la primera línea (0,0)</span>
+  lcd.<span class="code-function">setCursor</span>(<span class="code-number">0</span>, <span class="code-number">0</span>);
+  lcd.<span class="code-function">print</span>(<span class="code-string">"Nombre: "</span>);
+  lcd.<span class="code-function">print</span>(nombre);
+  
+  <span class="code-comment">// Posicionar cursor en la segunda línea (0,1)</span>
+  lcd.<span class="code-function">setCursor</span>(<span class="code-number">0</span>, <span class="code-number">1</span>);
+  lcd.<span class="code-function">print</span>(<span class="code-string">"Apellido: "</span>);
+  lcd.<span class="code-function">print</span>(apellido);
+  
+  <span class="code-comment">// El mensaje permanece estático</span>
+  <span class="code-function">delay</span>(<span class="code-number">1000</span>);
+}
+
+<span class="code-comment">/* 
+ * PARA PERSONALIZAR:
+ * 1. Cambia las variables 'nombre' y 'apellido'
+ * 2. Ajusta la posición del texto con setCursor()
+ * 3. Puedes agregar más líneas o efectos
+ */</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="tutorial-steps">
+            <h2 class="section-title"><i class="fas fa-graduation-cap"></i> Configuración Paso a Paso</h2>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Conectar la Alimentación</h3>
+                    <p>Conecta VSS a GND y VDD a 5V. Conecta V0 al potenciómetro para controlar el contraste.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Configurar Pines de Control</h3>
+                    <p>Conecta RS al pin 12, E al pin 11, y los pines de datos D4-D7 a los pines 5-8 del Arduino.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Retroiluminación</h3>
+                    <p>Conecta el LED backlight (A y K) con una resistencia de 220Ω para protegerlo.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Programar el Arduino</h3>
+                    <p>Usa el código proporcionado y modifica las variables 'nombre' y 'apellido' con tus datos.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h3>Ajustar Contraste</h3>
+                    <p>Gira el potenciómetro hasta que el texto sea visible claramente en el display.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="applications-section">
+            <h2 class="section-title"><i class="fas fa-rocket"></i> Aplicaciones Prácticas</h2>
+            <div class="applications-grid">
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-thermometer-half"></i></div>
+                    <div class="application-title">Sensores y Monitoreo</div>
+                    <div class="application-description">Mostrar datos de temperatura, humedad, distancia en tiempo real.</div>
+                </div>
+                
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-gamepad"></i></div>
+                    <div class="application-title">Interfaces de Usuario</div>
+                    <div class="application-description">Menús simples para proyectos interactivos y juegos.</div>
+                </div>
+                
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-clock"></i></div>
+                    <div class="application-title">Relojes y Temporizadores</div>
+                    <div class="application-description">Mostrar hora, contadores y tiempos de ejecución.</div>
+                </div>
+                
+                <div class="application-card">
+                    <div class="application-icon"><i class="fas fa-robot"></i></div>
+                    <div class="application-title">Proyectos de Robótica</div>
+                    <div class="application-description">Información de estado y datos de sensores en robots.</div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-logo">LCD<span style="color: #00f2fe;">LAB</span></div>
+                <p>Plataforma educativa para displays y interfaces visuales con Arduino</p>
+                <div class="footer-links">
+                    <a href="#" class="footer-link"><i class="fab fa-arduino"></i> Arduino</a>
+                    <a href="#" class="footer-link"><i class="fas fa-sim-card"></i> Tinkercad</a>
+                    <a href="#" class="footer-link"><i class="fas fa-book"></i> Tutoriales</a>
+                    <a href="#" class="footer-link"><i class="fas fa-download"></i> Recursos</a>
+                </div>
+                <div class="copyright">
+                    &copy; 2025 LCDLab - Display LCD con Arduino. Todos los derechos reservados.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Copiar código al portapapeles
+            const copyBtn = document.getElementById('copyCode');
+            copyBtn.addEventListener('click', function() {
+                const code = document.getElementById('arduinoCode').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!';
+                    copyBtn.style.background = '#2ecc71';
+                    
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                        copyBtn.style.background = '';
+                    }, 2000);
+                });
+            });
+            
+            // Efectos de hover mejorados
+            const cards = document.querySelectorAll('.component-card, .application-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Efecto para los pasos del tutorial
+            const steps = document.querySelectorAll('.step');
+            steps.forEach(step => {
+                step.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(5px)';
+                });
+                
+                step.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+
+            // Simulación de texto personalizado
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.placeholder = 'Escribe tu nombre';
+            nameInput.style.margin = '10px';
+            nameInput.style.padding = '8px';
+            nameInput.style.borderRadius = '5px';
+            nameInput.style.border = '1px solid #3498db';
+            nameInput.style.background = 'rgba(255,255,255,0.1)';
+            nameInput.style.color = 'white';
+
+            const lcdLines = document.querySelectorAll('.lcd-line');
+            
+            nameInput.addEventListener('input', function() {
+                if (this.value.trim() !== '') {
+                    lcdLines[0].textContent = this.value;
+                } else {
+                    lcdLines[0].textContent = 'Juan';
+                }
+            });
+
+            document.querySelector('.lcd-preview').appendChild(nameInput);
+        });
+    </script>
+</body>
+</html>

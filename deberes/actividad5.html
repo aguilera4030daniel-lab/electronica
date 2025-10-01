@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inicio de Sesión con Arduino</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --security: #9b59b6;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            color: var(--light);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            margin-bottom: 3rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #b8c2e0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .highlight {
+            color: #00f2fe;
+            font-weight: 600;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .simulation-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            color: var(--light);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+
+        .section-title i {
+            margin-right: 1rem;
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+
+        .tinkercad-iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+
+        .tinkercad-iframe:hover {
+            transform: scale(1.01);
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .system-preview {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            border-left: 4px solid var(--security);
+        }
+
+        .preview-title {
+            color: var(--light);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-title i {
+            margin-right: 0.8rem;
+            color: var(--security);
+        }
+
+        .status-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .status-item {
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .status-active {
+            background: rgba(46, 204, 113, 0.2);
+            border: 2px solid var(--success);
+        }
+
+        .status-inactive {
+            background: rgba(231, 76, 60, 0.2);
+            border: 2px solid var(--accent);
+        }
+
+        .logic-explanation {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--warning);
+        }
+
+        .logic-title {
+            color: var(--light);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .logic-title i {
+            margin-right: 0.8rem;
+            color: var(--warning);
+        }
+
+        .condition {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .condition-icon {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .condition-success {
+            background: var(--success);
+        }
+
+        .condition-error {
+            background: var(--accent);
+        }
+
+        .condition-text {
+            flex-grow: 1;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .component-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: var(--transition);
+            border-left: 4px solid var(--success);
+            text-align: center;
+        }
+
+        .component-card:hover {
+            transform: translateY(-8px);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .component-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--success);
+        }
+
+        .component-name {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+            font-weight: 600;
+        }
+
+        .component-description {
+            color: #b8c2e0;
+            font-size: 0.9rem;
+        }
+
+        .code-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--warning);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .code-title {
+            color: var(--light);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .code-title i {
+            margin-right: 0.8rem;
+            color: var(--warning);
+        }
+
+        .copy-btn {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .copy-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn i {
+            margin-right: 0.5rem;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            color: #d4d4d4;
+            line-height: 1.5;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .code-comment {
+            color: #6A9955;
+        }
+
+        .code-keyword {
+            color: #569CD6;
+        }
+
+        .code-function {
+            color: #DCDCAA;
+        }
+
+        .code-number {
+            color: #B5CEA8;
+        }
+
+        .code-string {
+            color: #CE9178;
+        }
+
+        .code-include {
+            color: #4EC9B0;
+        }
+
+        .tutorial-steps {
+            margin-top: 2.5rem;
+        }
+
+        .step {
+            display: flex;
+            margin-bottom: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--secondary);
+            transition: var(--transition);
+        }
+
+        .step:hover {
+            transform: translateX(5px);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .step-number {
+            background: var(--secondary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .step-content h3 {
+            color: var(--light);
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .step-content p {
+            color: #b8c2e0;
+        }
+
+        .features-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .feature-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: var(--transition);
+            text-align: center;
+            border-top: 4px solid var(--security);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--security);
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            color: var(--light);
+        }
+
+        .feature-description {
+            color: #b8c2e0;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #b8c2e0;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .copyright {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .component-card, .step, .feature-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .pulse-success {
+            animation: pulseSuccess 2s infinite;
+        }
+
+        @keyframes pulseSuccess {
+            0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+        }
+
+        .pulse-error {
+            animation: pulseError 1s infinite;
+        }
+
+        @keyframes pulseError {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Inicio de Sesión</h1>
+            <p class="subtitle">Sistema de seguridad con <span class="highlight">keypad, LCD, alarma y foco</span> para control de acceso mediante contraseña</p>
+        </header>
+
+        <div class="main-content">
+            <section class="simulation-section">
+                <h2 class="section-title"><i class="fas fa-play-circle"></i> Simulación Interactiva</h2>
+                <iframe class="tinkercad-iframe" src="https://www.tinkercad.com/embed/6d4JIQqEuQl?editbtn=1" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+                <p style="margin-top: 1.5rem; text-align: center; color: #b8c2e0;">
+                    <i class="fas fa-mouse-pointer"></i> Prueba el sistema: Contraseña correcta: 1234 - Al usar '*' se borra y '#' verifica
+                </p>
+            </section>
+
+            <section class="info-section">
+                <div class="system-preview">
+                    <h3 class="preview-title"><i class="fas fa-shield-alt"></i> Estado del Sistema</h3>
+                    <div class="status-display">
+                        <div class="status-item status-inactive" id="alarmStatus">
+                            <i class="fas fa-bell" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                            <div>Alarma: INACTIVA</div>
+                        </div>
+                        <div class="status-item status-inactive" id="lightStatus">
+                            <i class="fas fa-lightbulb" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                            <div>Foco: APAGADO</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <button id="simulateSuccess" style="background: var(--success); color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; margin: 0 0.5rem; cursor: pointer;">Contraseña Correcta</button>
+                        <button id="simulateError" style="background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; margin: 0 0.5rem; cursor: pointer;">Contraseña Incorrecta</button>
+                    </div>
+                </div>
+
+                <div class="logic-explanation">
+                    <h3 class="logic-title"><i class="fas fa-brain"></i> Lógica del Sistema</h3>
+                    
+                    <div class="condition">
+                        <div class="condition-icon condition-success">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="condition-text">
+                            <strong>Contraseña Correcta (1234):</strong> Foco encendido + Mensaje "Acceso Permitido" en LCD
+                        </div>
+                    </div>
+                    
+                    <div class="condition">
+                        <div class="condition-icon condition-error">
+                            <i class="fas fa-times"></i>
+                        </div>
+                        <div class="condition-text">
+                            <strong>Contraseña Incorrecta:</strong> Alarma activada + Mensaje "Acceso Denegado" en LCD
+                        </div>
+                    </div>
+
+                    <div class="condition">
+                        <div class="condition-icon" style="background: var(--secondary);">
+                            <i class="fas fa-asterisk"></i>
+                        </div>
+                        <div class="condition-text">
+                            <strong>Tecla '*':</strong> Borra la entrada actual y reinicia el proceso
+                        </div>
+                    </div>
+
+                    <div class="condition">
+                        <div class="condition-icon" style="background: var(--warning);">
+                            <i class="fas fa-hashtag"></i>
+                        </div>
+                        <div class="condition-text">
+                            <strong>Tecla '#':</strong> Verifica la contraseña ingresada
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="section-title"><i class="fas fa-microchip"></i> Componentes del Sistema</h2>
+                <div class="components-grid">
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-keyboard"></i></div>
+                        <div class="component-name">Keypad 4x4</div>
+                        <div class="component-description">Teclado matricial para ingreso de contraseña (0-9, A-D, *, #)</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-display"></i></div>
+                        <div class="component-name">LCD 16x2</div>
+                        <div class="component-description">Muestra mensajes de estado y guía al usuario</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div class="component-name">LED / Foco</div>
+                        <div class="component-description">Indicador visual de acceso permitido (verde)</div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-icon"><i class="fas fa-bell"></i></div>
+                        <div class="component-name">Buzzer</div>
+                        <div class="component-description">Alarma sonora para acceso denegado</div>
+                    </div>
+                </div>
+
+                <div class="code-section">
+                    <div class="code-header">
+                        <h3 class="code-title"><i class="fas fa-code"></i> Código Arduino</h3>
+                        <button class="copy-btn" id="copyCode">
+                            <i class="fas fa-copy"></i> Copiar Código
+                        </button>
+                    </div>
+                    <div class="code-block" id="arduinoCode">
+<span class="code-comment">// SISTEMA DE INICIO DE SESIÓN CON KEYPAD</span>
+<span class="code-comment">// Librerías necesarias</span>
+<span class="code-include">#include</span> <span class="code-string">&lt;Keypad.h&gt;</span>
+<span class="code-include">#include</span> <span class="code-string">&lt;LiquidCrystal.h&gt;</span>
+
+<span class="code-comment">// Configuración del Keypad 4x4</span>
+<span class="code-keyword">const</span> <span class="code-keyword">byte</span> ROWS = <span class="code-number">4</span>;
+<span class="code-keyword">const</span> <span class="code-keyword">byte</span> COLS = <span class="code-number">4</span>;
+<span class="code-keyword">char</span> keys[ROWS][COLS] = {
+  {<span class="code-string">'1'</span>,<span class="code-string">'2'</span>,<span class="code-string">'3'</span>,<span class="code-string">'A'</span>},
+  {<span class="code-string">'4'</span>,<span class="code-string">'5'</span>,<span class="code-string">'6'</span>,<span class="code-string">'B'</span>},
+  {<span class="code-string">'7'</span>,<span class="code-string">'8'</span>,<span class="code-string">'9'</span>,<span class="code-string">'C'</span>},
+  {<span class="code-string">'*'</span>,<span class="code-string">'0'</span>,<span class="code-string">'#'</span>,<span class="code-string">'D'</span>}
+};
+<span class="code-keyword">byte</span> rowPins[ROWS] = {<span class="code-number">9</span>, <span class="code-number">8</span>, <span class="code-number">7</span>, <span class="code-number">6</span>};
+<span class="code-keyword">byte</span> colPins[COLS] = {<span class="code-number">5</span>, <span class="code-number">4</span>, <span class="code-number">3</span>, <span class="code-number">2</span>};
+Keypad keypad = <span class="code-function">Keypad</span>(<span class="code-function">makeKeymap</span>(keys), rowPins, colPins, ROWS, COLS);
+
+<span class="code-comment">// Configuración del LCD</span>
+LiquidCrystal lcd(<span class="code-number">13</span>, <span class="code-number">12</span>, <span class="code-number">11</span>, <span class="code-number">10</span>, <span class="code-number">A0</span>, <span class="code-number">A1</span>);
+
+<span class="code-comment">// Pines para LED y buzzer</span>
+<span class="code-define">#define</span> LED_PIN A2
+<span class="code-define">#define</span> BUZZER_PIN A3
+
+<span class="code-comment">// Contraseña correcta</span>
+<span class="code-keyword">String</span> password = <span class="code-string">"1234"</span>;
+<span class="code-keyword">String</span> inputPassword = <span class="code-string">""</span>;
+
+<span class="code-keyword">void</span> <span class="code-function">setup</span>() {
+  <span class="code-comment">// Configurar pines de salida</span>
+  <span class="code-function">pinMode</span>(LED_PIN, OUTPUT);
+  <span class="code-function">pinMode</span>(BUZZER_PIN, OUTPUT);
+  
+  <span class="code-comment">// Inicializar LCD</span>
+  lcd.<span class="code-function">begin</span>(<span class="code-number">16</span>, <span class="code-number">2</span>);
+  lcd.<span class="code-function">setCursor</span>(<span class="code-number">0</span>, <span class="code-number">0</span>);
+  lcd.<span class="code-function">print</span>(<span class="code-string">"Sistema Seguro"</span>);
+  lcd.<span class="code-function">setCursor</span>(<span class="code-number">0</span>, <span class="code-number">1</span>);
+  lcd.<span class="code-function">print</span>(<span class="code-string">"Ingrese Pass:"</span>);
+  
+  <span class="code-comment">// Asegurar que todo esté apagado al inicio</span>
+  <span class="code-function">digitalWrite</span>(LED_PIN, LOW);
+  <span class="code-function">digitalWrite</span>(BUZZER_PIN, LOW);
+}
+
+<span class="code-keyword">void</span> <span class="code-function">loop</span>() {
+  <span class="code-keyword">char</span> key = keypad.<span class="code-function">getKey</span>();
+  
+  <span class="code-keyword">if</span> (key) {
+    <span class="code-keyword">if</span> (key == <span class="code-string">'*'</span>) {
+      <span class="code-comment">// Borrar entrada</span>
+      inputPassword = <span class="code-string">""</span>;
+      lcd.<span class="code-function">clear</span>();
+      lcd.<span class="code-function">setCursor</span>(<span class="code-number">0</span>, <span class="code-number">0</span>);
+      lcd.<span class="code-function">print</span>(<span class="code-string">"Entrada borrada"</span>);
+      lcd.<span class="code-function">setCursor</span>(<span class="code-number">0</span>, <span class="code-number">1</span>);
+      lcd.<span class="code-function">print</span>(<span class="code-string">"Ingrese Pass:"</span>);
+      <span class="code-function">delay</span>(<span class="code-number">1000</span>);
+      lcd.<span class="code-function">clear</span>();
+      lcd.<span class="code-function">print</span>(<span class="code-string">"Ingrese Pass:"</span>);
+    }
+    <span class="code-keyword">else</span> <span class="code-keyword">if</span> (key == <span class="code-string">'#'</span>) {
+      <span class="code-comment">// Verificar contraseña</span>
+      <span class="code-keyword">if</span> (inputPassword == password) {
+        <span class="code-comment">// Contraseña correcta</span>
+        lcd.<span class="code-function">clear</span>();
+        lcd.<span class="code-function">setCursor</span>(<span class="code-number">0</span>, <span class="code-number">0</span>);
+        lcd.<span class="code-function">print</span>(<span class="code-string">"Acceso Permitido"</span>);
+        lcd.<span class="code-function">setCursor</span>(<span class="code-number">0</span>, <span class="code-number">1</span>);
+        lcd.<span class="code-function">print</span>(<span class="code-string">"Bienvenido!"</span>);
+        <span class="code-function">digitalWrite</span>(LED_PIN, HIGH);
+        <span class="code-function">digitalWrite</span>(BUZZER_PIN, LOW);
+      } <span class="code-keyword">else</span> {
+        <span class="code-comment">// Contraseña incorrecta</span>
+        lcd.<span class="code-function">clear</span>();
+        lcd.<span class="code-function">setCursor</span>(<span class="code-number">0</span>, <span class="code-number">0</span>);
+        lcd.<span class="code-function">print</span>(<span class="code-string">"Acceso Denegado"</span>);
+        lcd.<span class="code-function">setCursor</span>(<span class="code-number">0</span>, <span class="code-number">1</span>);
+        lcd.<span class="code-function">print</span>(<span class="code-string">"Alarma Activada!"</span>);
+        <span class="code-function">digitalWrite</span>(LED_PIN, LOW);
+        <span class="code-function">digitalWrite</span>(BUZZER_PIN, HIGH);
+      }
+      <span class="code-function">delay</span>(<span class="code-number">3000</span>);
+      <span class="code-comment">// Reiniciar sistema</span>
+      inputPassword = <span class="code-string">""</span>;
+      <span class="code-function">digitalWrite</span>(LED_PIN, LOW);
+      <span class="code-function">digitalWrite</span>(BUZZER_PIN, LOW);
+      lcd.<span class="code-function">clear</span>();
+      lcd.<span class="code-function">print</span>(<span class="code-string">"Ingrese Pass:"</span>);
+    }
+    <span class="code-keyword">else</span> {
+      <span class="code-comment">// Agregar dígito a la contraseña</span>
+      <span class="code-keyword">if</span> (inputPassword.<span class="code-function">length</span>() < <span class="code-number">4</span>) {
+        inputPassword += key;
+        lcd.<span class="code-function">setCursor</span>(inputPassword.<span class="code-function">length</span>() - <span class="code-number">1</span>, <span class="code-number">1</span>);
+        lcd.<span class="code-function">print</span>(<span class="code-string">"*"</span>);
+      }
+    }
+  }
+}
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="tutorial-steps">
+            <h2 class="section-title"><i class="fas fa-graduation-cap"></i> Proceso de Implementación</h2>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Conexión del Keypad</h3>
+                    <p>Conectar las 4 filas a los pines 9,8,7,6 y las 4 columnas a los pines 5,4,3,2 del Arduino.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Configuración del LCD</h3>
+                    <p>Conectar RS(13), E(12), D4(11), D5(10), D6(A0), D7(A1). Ajustar contraste con potenciómetro.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Instalación de Salidas</h3>
+                    <p>Conectar LED al pin A2 (con resistencia 220Ω) y buzzer al pin A3.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Programación Arduino</h3>
+                    <p>Implementar la lógica de lectura del keypad, verificación de contraseña y control de salidas.</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h3>Pruebas del Sistema</h3>
+                    <p>Probar con contraseña correcta (1234) e incorrecta para verificar el funcionamiento de LED y alarma.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <h2 class="section-title"><i class="fas fa-star"></i> Características del Sistema</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-key"></i></div>
+                    <div class="feature-title">Control de Acceso</div>
+                    <div class="feature-description">Sistema seguro con verificación de contraseña de 4 dígitos</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-display"></i></div>
+                    <div class="feature-title">Interfaz Visual</div>
+                    <div class="feature-description">LCD muestra mensajes claros y guía al usuario durante el proceso</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <div class="feature-title">Sistema de Alerta</div>
+                    <div class="feature-description">Alarma sonora inmediata en caso de intento de acceso no autorizado</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-lightbulb"></i></div>
+                    <div class="feature-title">Indicación Visual</div>
+                    <div class="feature-description">LED verde indica acceso permitido de manera inmediata y clara</div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-logo">SISTEMA<span style="color: #00f2fe;">SEGURO</span></div>
+                <p>Sistema de Control de Acceso con Arduino - Proyecto de Electrónica Digital</p>
+                <div class="copyright">
+                    &copy; 2025 Electrónica y Sistemas Digitales - Todos los derechos reservados.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Copiar código al portapapeles
+            const copyBtn = document.getElementById('copyCode');
+            copyBtn.addEventListener('click', function() {
+                const code = document.getElementById('arduinoCode').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!';
+                    copyBtn.style.background = '#2ecc71';
+                    
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                        copyBtn.style.background = '';
+                    }, 2000);
+                });
+            });
+            
+            // Simulación de estados del sistema
+            const alarmStatus = document.getElementById('alarmStatus');
+            const lightStatus = document.getElementById('lightStatus');
+            const simulateSuccess = document.getElementById('simulateSuccess');
+            const simulateError = document.getElementById('simulateError');
+            
+            simulateSuccess.addEventListener('click', function() {
+                lightStatus.innerHTML = '<i class="fas fa-lightbulb" style="font-size: 2rem; margin-bottom: 0.5rem;"></i><div>Foco: ENCENDIDO</div>';
+                lightStatus.className = 'status-item status-active pulse-success';
+                alarmStatus.innerHTML = '<i class="fas fa-bell" style="font-size: 2rem; margin-bottom: 0.5rem;"></i><div>Alarma: INACTIVA</div>';
+                alarmStatus.className = 'status-item status-inactive';
+            });
+            
+            simulateError.addEventListener('click', function() {
+                alarmStatus.innerHTML = '<i class="fas fa-bell" style="font-size: 2rem; margin-bottom: 0.5rem;"></i><div>Alarma: ACTIVADA</div>';
+                alarmStatus.className = 'status-item status-active pulse-error';
+                lightStatus.innerHTML = '<i class="fas fa-lightbulb" style="font-size: 2rem; margin-bottom: 0.5rem;"></i><div>Foco: APAGADO</div>';
+                lightStatus.className = 'status-item status-inactive';
+            });
+            
+            // Efectos de hover
+            const cards = document.querySelectorAll('.component-card, .feature-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            const steps = document.querySelectorAll('.step');
+            steps.forEach(step => {
+                step.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(5px)';
+                });
+                
+                step.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
